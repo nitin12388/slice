@@ -1,0 +1,504 @@
+basePath: /
+definitions:
+  handler.AddressRequest:
+    properties:
+      address_text:
+        example: 123 Main St, Apt 4B
+        type: string
+      city:
+        example: San Francisco
+        type: string
+      lat:
+        example: 37.7749
+        type: number
+      lng:
+        example: -122.4194
+        type: number
+    type: object
+  handler.CreateChildOrderRequest:
+    properties:
+      order_id:
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
+      products:
+        items:
+          $ref: '#/definitions/handler.ProductItemRequest'
+        type: array
+    type: object
+  handler.CreateDraftOrderRequest:
+    properties:
+      address:
+        $ref: '#/definitions/handler.AddressRequest'
+      instructions:
+        example: Please leave at the door
+        type: string
+      products:
+        items:
+          $ref: '#/definitions/handler.ProductItemRequest'
+        type: array
+      user_id:
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
+    type: object
+  handler.CreateUserRequest:
+    properties:
+      email:
+        example: user@example.com
+        type: string
+      name:
+        example: John Doe
+        type: string
+      password:
+        example: secretpassword123
+        type: string
+      phone_number:
+        example: "+1234567890"
+        type: string
+    type: object
+  handler.ErrorResponse:
+    properties:
+      error:
+        example: error message
+        type: string
+    type: object
+  handler.InitiateRefundRequest:
+    properties:
+      amount:
+        example: 29.99
+        type: number
+      order_id:
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
+    type: object
+  handler.OrderDetailResponse:
+    properties:
+      instructions:
+        type: string
+      order:
+        $ref: '#/definitions/handler.OrderResponse'
+      products:
+        items:
+          $ref: '#/definitions/handler.OrderProductResponse'
+        type: array
+    type: object
+  handler.OrderProductResponse:
+    properties:
+      id:
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
+      price:
+        example: 29.99
+        type: number
+      product_id:
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
+      quantity:
+        example: 2
+        type: integer
+    type: object
+  handler.OrderResponse:
+    properties:
+      address_id:
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
+      amount:
+        example: 59.98
+        type: number
+      created_at:
+        example: "2024-01-09T10:30:00Z"
+        type: string
+      id:
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
+      parent_order_id:
+        example: ""
+        type: string
+      payment_id:
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
+      state:
+        example: DRAFT
+        type: string
+      type:
+        example: DELIVERY
+        type: string
+      updated_at:
+        example: "2024-01-09T10:30:00Z"
+        type: string
+      user_id:
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
+    type: object
+  handler.ProductItemRequest:
+    properties:
+      price:
+        example: 29.99
+        type: number
+      product_id:
+        example: 550e8400-e29b-41d4-a716-446655440001
+        type: string
+      quantity:
+        example: 2
+        type: integer
+    type: object
+  handler.RefundResponse:
+    properties:
+      amount:
+        example: 29.99
+        type: number
+      created_at:
+        example: "2024-01-09T10:30:00Z"
+        type: string
+      id:
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
+      order_id:
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
+      status:
+        example: PENDING
+        type: string
+      updated_at:
+        example: "2024-01-09T10:30:00Z"
+        type: string
+    type: object
+  handler.UpdatePaymentStatusRequest:
+    properties:
+      payment_id:
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
+      status:
+        enum:
+        - SUCCESS
+        - FAILED
+        - PENDING
+        example: SUCCESS
+        type: string
+    type: object
+  handler.UserResponse:
+    properties:
+      created_at:
+        example: "2024-01-09T10:30:00Z"
+        type: string
+      email:
+        example: user@example.com
+        type: string
+      id:
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
+      name:
+        example: John Doe
+        type: string
+      phone_number:
+        example: "+1234567890"
+        type: string
+      updated_at:
+        example: "2024-01-09T10:30:00Z"
+        type: string
+    type: object
+host: localhost:8080
+info:
+  contact:
+    email: support@slice.com
+    name: API Support
+  description: User and Order management API for Slice application
+  license:
+    name: Apache 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0.html
+  termsOfService: http://swagger.io/terms/
+  title: Slice API
+  version: "1.0"
+paths:
+  /api/v1/orders:
+    get:
+      consumes:
+      - application/json
+      description: Get all orders for a user
+      parameters:
+      - description: User UUID
+        in: query
+        name: user_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/handler.OrderResponse'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+      summary: Get orders by user ID
+      tags:
+      - orders
+  /api/v1/orders/{id}:
+    get:
+      consumes:
+      - application/json
+      description: Get an order with its products and instructions
+      parameters:
+      - description: Order UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handler.OrderDetailResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+      summary: Get order by ID
+      tags:
+      - orders
+  /api/v1/orders/child:
+    post:
+      consumes:
+      - application/json
+      description: Create a return order with products and automatically initiate
+        a refund for the total amount of products
+      parameters:
+      - description: Child order to create
+        in: body
+        name: order
+        required: true
+        schema:
+          $ref: '#/definitions/handler.CreateChildOrderRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/handler.OrderResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+      summary: Create a child (return) order
+      tags:
+      - orders
+  /api/v1/orders/draft:
+    post:
+      consumes:
+      - application/json
+      description: Create a new order in DRAFT state with products, address, and optional
+        instructions. Soft-allocates inventory.
+      parameters:
+      - description: Draft order to create
+        in: body
+        name: order
+        required: true
+        schema:
+          $ref: '#/definitions/handler.CreateDraftOrderRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/handler.OrderResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+      summary: Create a draft order
+      tags:
+      - orders
+  /api/v1/orders/payment-status:
+    post:
+      consumes:
+      - application/json
+      description: Update payment status and transition order state. If payment is
+        SUCCESS, order moves from DRAFT to PLACED.
+      parameters:
+      - description: Payment status update
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handler.UpdatePaymentStatusRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handler.OrderResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+        "409":
+          description: Invalid state transition
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+      summary: Update payment status
+      tags:
+      - orders
+  /api/v1/refunds/{id}:
+    get:
+      consumes:
+      - application/json
+      description: Get a refund by its ID
+      parameters:
+      - description: Refund UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handler.RefundResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+      summary: Get refund by ID
+      tags:
+      - refunds
+  /api/v1/refunds/initiate:
+    post:
+      consumes:
+      - application/json
+      description: Validates the refund amount and creates a refund entry with PENDING
+        status
+      parameters:
+      - description: Refund to initiate
+        in: body
+        name: refund
+        required: true
+        schema:
+          $ref: '#/definitions/handler.InitiateRefundRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/handler.RefundResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+      summary: Initiate a refund
+      tags:
+      - refunds
+  /api/v1/users:
+    post:
+      consumes:
+      - application/json
+      description: Create a new user with email, name, phone number and password
+      parameters:
+      - description: User to create
+        in: body
+        name: user
+        required: true
+        schema:
+          $ref: '#/definitions/handler.CreateUserRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/handler.UserResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+      summary: Create a new user
+      tags:
+      - users
+  /api/v1/users/{id}:
+    get:
+      consumes:
+      - application/json
+      description: Get a user by their UUID
+      parameters:
+      - description: User UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handler.UserResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+      summary: Get user by ID
+      tags:
+      - users
+swagger: "2.0"
